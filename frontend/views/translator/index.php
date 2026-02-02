@@ -35,6 +35,16 @@ $this->params['breadcrumbs'][] = $this->title;
             'email:email',
             'language',
             [
+                'attribute' => 'works_weekdays',
+                'format' => 'boolean',
+                'filter' => [1 => 'Да', 0 => 'Нет'],
+            ],
+            [
+                'attribute' => 'works_weekends',
+                'format' => 'boolean',
+                'filter' => [1 => 'Да', 0 => 'Нет'],
+            ],
+            [
                 'class' => ActionColumn::class,
                 'urlCreator' => function ($action, Translator $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);

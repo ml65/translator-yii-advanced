@@ -26,11 +26,24 @@ return [
         'user' => [
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => true,
-            'identityCookie' => ['name' => '_identity-backend', 'httpOnly' => true],
+            'identityCookie' => [
+                'name' => '_identity-backend',
+                'httpOnly' => true,
+                'expire' => time() + 2592000, // 30 дней для "Запомнить меня"
+            ],
+            'authTimeout' => 1800, // 30 минут бездействия
         ],
         'session' => [
             // this is the name of the session cookie used for login on the backend
             'name' => 'advanced-backend',
+            // Таймаут сессии в секундах (30 минут бездействия)
+            'timeout' => 1800,
+            // Использовать cookies только через HTTPS (для production)
+            'cookieParams' => [
+                'lifetime' => 0, // Сессия до закрытия браузера (для session_set_cookie_params используется lifetime)
+                'httpOnly' => true,
+                'secure' => false, // Установить true для HTTPS
+            ],
         ],
         'view' => [
             'theme' => [

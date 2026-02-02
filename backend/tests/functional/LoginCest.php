@@ -33,12 +33,15 @@ class LoginCest
     public function loginUser(FunctionalTester $I)
     {
         $I->amOnRoute('/site/login');
-        $I->fillField('Username', 'erau');
-        $I->fillField('Password', 'password_0');
-        $I->click('login-button');
+        // Ищем поля по name атрибуту, так как метки скрыты (label(false))
+        $I->fillField('input[name="LoginForm[username]"]', 'erau');
+        $I->fillField('input[name="LoginForm[password]"]', 'password_0');
+        // Ищем кнопку по тексту "Sign In"
+        $I->click('Sign In');
 
-        $I->see('Logout (erau)', 'form button[type=submit]');
-        $I->dontSeeLink('Login');
-        $I->dontSeeLink('Signup');
+        // Проверяем успешный логин: имя пользователя должно быть видно в навбаре
+        $I->see('erau');
+        // Проверяем, что мы не на странице логина
+        $I->dontSee('Sign in to start your session');
     }
 }

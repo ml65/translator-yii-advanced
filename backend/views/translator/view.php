@@ -32,7 +32,24 @@ $this->params['breadcrumbs'][] = $this->title;
             'id',
             'name',
             'email:email',
-            'language',
+            [
+                'label' => 'Языки',
+                'value' => function ($model) {
+                    $languages = $model->getLanguages()->all();
+                    if (empty($languages)) {
+                        return 'Не указаны';
+                    }
+                    return implode(', ', \yii\helpers\ArrayHelper::map($languages, 'id', 'name'));
+                },
+            ],
+            [
+                'attribute' => 'works_weekdays',
+                'value' => $model->works_weekdays ? 'Да' : 'Нет',
+            ],
+            [
+                'attribute' => 'works_weekends',
+                'value' => $model->works_weekends ? 'Да' : 'Нет',
+            ],
         ],
     ]) ?>
 

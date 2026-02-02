@@ -19,7 +19,8 @@ use yii\helpers\Html;
                 <img src="<?=$assetDir?>/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
             </div>
             <div class="info">
-                <a href="#" class="d-block"><?= Html::encode(Yii::$app->user->identity->username) ?></a>
+                <?= Html::a(Html::encode(Yii::$app->user->identity->username), ['/site/profile'], ['class' => 'd-block']) ?>
+                <small class="text-muted"><?= Html::encode(Yii::$app->user->identity->email ?? '') ?></small>
             </div>
         </div>
         <?php endif; ?>

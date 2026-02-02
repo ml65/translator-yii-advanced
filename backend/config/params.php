@@ -33,6 +33,8 @@ return [
         ['label' => 'Главная', 'url' => ['site/index'], 'icon' => 'home'],
         ['label' => 'УПРАВЛЕНИЕ', 'header' => true],
         ['label' => 'Переводчики', 'url' => ['translator/index'], 'icon' => 'users'],
+        ['label' => 'Языки перевода', 'url' => ['language/index'], 'icon' => 'language'],
+        ['label' => 'Заказы', 'url' => ['translation-order/index'], 'icon' => 'shopping-cart'],
         ['label' => 'ИНСТРУМЕНТЫ', 'header' => true],
         ['label' => 'Gii', 'icon' => 'file-code', 'url' => ['/gii'], 'target' => '_blank', 'visible' => !YII_ENV_PROD],
         ['label' => 'Debug', 'icon' => 'bug', 'url' => ['/debug'], 'target' => '_blank', 'visible' => !YII_ENV_PROD],

@@ -33,6 +33,14 @@ $this->params['breadcrumbs'][] = $this->title;
             'name',
             'email:email',
             'language',
+            [
+                'attribute' => 'works_weekdays',
+                'value' => $model->works_weekdays ? 'Да' : 'Нет',
+            ],
+            [
+                'attribute' => 'works_weekends',
+                'value' => $model->works_weekends ? 'Да' : 'Нет',
+            ],
         ],
     ]) ?>
 

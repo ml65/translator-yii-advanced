@@ -4,6 +4,7 @@ namespace backend\controllers;
 
 use common\models\Translator;
 use common\models\TranslatorSearch;
+use common\models\Language;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -77,8 +78,11 @@ class TranslatorController extends Controller
             $model->loadDefaultValues();
         }
 
+        $languages = Language::find()->orderBy('name')->all();
+
         return $this->render('create', [
             'model' => $model,
+            'languages' => $languages,
         ]);
     }
 
@@ -97,8 +101,11 @@ class TranslatorController extends Controller
             return $this->redirect(['view', 'id' => $model->id]);
         }
 
+        $languages = Language::find()->orderBy('name')->all();
+
         return $this->render('update', [
             'model' => $model,
+            'languages' => $languages,
         ]);
     }
 

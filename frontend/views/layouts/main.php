@@ -36,9 +36,16 @@ AppAsset::register($this);
     ]);
     $menuItems = [
         ['label' => 'Home', 'url' => ['/site/index']],
+        ['label' => 'Заказ перевода', 'url' => ['/order/create']],
         ['label' => 'About', 'url' => ['/site/about']],
         ['label' => 'Contact', 'url' => ['/site/contact']],
     ];
+    
+    // Добавляем ссылку на список заказов для авторизованных пользователей
+    if (!Yii::$app->user->isGuest) {
+        $menuItems[] = ['label' => 'Мои заказы', 'url' => ['/order/index']];
+    }
+    // Signup показывается только для неавторизованных пользователей
     if (Yii::$app->user->isGuest) {
         $menuItems[] = ['label' => 'Signup', 'url' => ['/site/signup']];
     }

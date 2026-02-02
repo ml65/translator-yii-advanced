@@ -28,7 +28,7 @@ class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index'],
+                        'actions' => ['logout', 'index', 'profile'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -100,5 +100,19 @@ class SiteController extends Controller
         Yii::$app->user->logout();
 
         return $this->goHome();
+    }
+
+    /**
+     * Displays user profile.
+     *
+     * @return string
+     */
+    public function actionProfile()
+    {
+        $user = Yii::$app->user->identity;
+        
+        return $this->render('profile', [
+            'model' => $user,
+        ]);
     }
 }

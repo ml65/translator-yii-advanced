@@ -1,6 +1,7 @@
 <?php
 
 use common\models\Translator;
+use common\models\Language;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
@@ -33,7 +34,26 @@ $this->params['breadcrumbs'][] = $this->title;
             'id',
             'name',
             'email:email',
-            'language',
+            [
+                'attribute' => 'languageId',
+                'label' => 'Языки',
+                'value' => function ($model) {
+                    $languages = $model->getLanguages()->all();
+                    return implode(', ', \yii\helpers\ArrayHelper::map($languages, 'id', 'name'));
+                },
+                'filter' => \yii\helpers\ArrayHelper::map(Language::find()->orderBy('name')->all(), 'id', 'name'),
+                'filterInputOptions' => ['prompt' => 'Все языки', 'class' => 'form-control'],
+            ],
+            [
+                'attribute' => 'works_weekdays',
+                'format' => 'boolean',
+                'filter' => [1 => 'Да', 0 => 'Нет'],
+            ],
+            [
+                'attribute' => 'works_weekends',
+                'format' => 'boolean',
+                'filter' => [1 => 'Да', 0 => 'Нет'],
+            ],
             [
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, Translator $model, $key, $index, $column) {

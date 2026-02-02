@@ -18,6 +18,10 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'language')->textInput(['maxlength' => true]) ?>
 
+    <?= $form->field($model, 'works_weekdays')->checkbox() ?>
+
+    <?= $form->field($model, 'works_weekends')->checkbox() ?>
+
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
     </div>
