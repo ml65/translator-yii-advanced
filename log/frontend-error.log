@@ -1,1 +1,0 @@
-2026/02/02 01:13:29 [error] 1683345#1683345: *1 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: frontend.test, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "frontend.test"
