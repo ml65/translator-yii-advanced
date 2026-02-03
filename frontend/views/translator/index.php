@@ -1,58 +1,43 @@
 <?php
 
 use common\models\Translator;
+use frontend\assets\VueAsset;
 use yii\helpers\Html;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
-use yii\grid\GridView;
-use yii\widgets\Pjax;
+use yii\helpers\Json;
 /** @var yii\web\View $this */
-/** @var common\models\TranslatorSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
+/** @var common\models\Translator[] $translators */
 
-$this->title = 'Translators';
+$this->title = 'Переводчики';
 $this->params['breadcrumbs'][] = $this->title;
+
+// Регистрируем Vue Asset
+VueAsset::register($this);
+
+// Подготавливаем данные для Vue
+$translatorsData = [];
+foreach ($translators as $translator) {
+    $translatorsData[] = [
+        'id' => $translator->id,
+        'name' => $translator->name,
+        'email' => $translator->email,
+        'languages' => ArrayHelper::map($translator->languages, 'id', 'name'),
+        'works_weekdays' => (bool)$translator->works_weekdays,
+        'works_weekends' => (bool)$translator->works_weekends,
+    ];
+}
+
+$getDetailsUrl = Url::to(['translator/get-details']);
+$getBusyDatesUrl = Url::to(['translator/get-busy-dates']);
+
+// Передаем данные в JavaScript
+$this->registerJs("
+    window.translatorsData = " . Json::encode($translatorsData) . ";
+    window.getDetailsUrl = " . Json::encode($getDetailsUrl) . ";
+    window.busyDatesUrl = " . Json::encode($getBusyDatesUrl) . ";
+", \yii\web\View::POS_HEAD);
 ?>
 <div class="translator-index">
-
-    <h1><?= Html::encode($this->title) ?></h1>
-
-    <p>
-        <?= Html::a('Create Translator', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php Pjax::begin(); ?>
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-
-            'id',
-            'name',
-            'email:email',
-            'language',
-            [
-                'attribute' => 'works_weekdays',
-                'format' => 'boolean',
-                'filter' => [1 => 'Да', 0 => 'Нет'],
-            ],
-            [
-                'attribute' => 'works_weekends',
-                'format' => 'boolean',
-                'filter' => [1 => 'Да', 0 => 'Нет'],
-            ],
-            [
-                'class' => ActionColumn::class,
-                'urlCreator' => function ($action, Translator $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id' => $model->id]);
-                 }
-            ],
-        ],
-    ]); ?>
-
-    <?php Pjax::end(); ?>
-
+    <div id="translator-app"></div>
 </div>

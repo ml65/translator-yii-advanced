@@ -3,34 +3,17 @@
 namespace frontend\controllers;
 
 use common\models\Translator;
-use common\models\TranslatorSearch;
+use common\models\TranslationOrder;
+use Yii;
 use yii\web\Controller;
+use yii\web\Response;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 
 /**
- * TranslatorController implements the CRUD actions for Translator model.
+ * TranslatorController implements the read-only actions for Translator model.
  */
 class TranslatorController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
-    public function behaviors()
-    {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::class,
-                    'actions' => [
-                        'delete' => ['POST'],
-                    ],
-                ],
-            ]
-        );
-    }
-
     /**
      * Lists all Translator models.
      *
@@ -38,97 +21,83 @@ class TranslatorController extends Controller
      */
     public function actionIndex()
     {
-        $searchModel = new TranslatorSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
+        $translators = Translator::find()
+            ->with('languages')  // Eager loading для оптимизации
+            ->orderBy('name ASC')
+            ->all();
 
         return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
+            'translators' => $translators,
         ]);
     }
 
     /**
-     * Displays a single Translator model.
-     * @param int $id ID
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
+     * Returns busy dates for a translator in a specific month
+     *
+     * @param int $id Translator ID
+     * @param int $year Year
+     * @param int $month Month (1-12)
+     * @return Response
      */
-    public function actionView($id)
+    public function actionGetBusyDates($id, $year = null, $month = null)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
-        ]);
-    }
+        Yii::$app->response->format = Response::FORMAT_JSON;
 
-    /**
-     * Creates a new Translator model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
-    public function actionCreate()
-    {
-        $model = new Translator();
-
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            }
-        } else {
-            $model->loadDefaultValues();
+        if (empty($year)) {
+            $year = date('Y');
+        }
+        if (empty($month)) {
+            $month = date('n');
         }
 
-        return $this->render('create', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
-     * Updates an existing Translator model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id ID
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        // Валидация месяца и года
+        if ($month < 1 || $month > 12) {
+            return ['dates' => []];
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+        $firstDayOfMonth = sprintf('%04d-%02d-01', $year, $month);
+        $lastDayOfMonth = date('Y-m-t', strtotime($firstDayOfMonth));
+
+        $busyDates = TranslationOrder::find()
+            ->select('rental_date')
+            ->distinct()
+            ->where(['translator_id' => $id])
+            ->andWhere(['>=', 'rental_date', $firstDayOfMonth])
+            ->andWhere(['<=', 'rental_date', $lastDayOfMonth])
+            ->column();
+
+        return ['dates' => $busyDates];
     }
 
     /**
-     * Deletes an existing Translator model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id ID
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
+     * Returns translator details for modal window
+     *
+     * @param int $id Translator ID
+     * @return Response
+     * @throws NotFoundHttpException
      */
-    public function actionDelete($id)
+    public function actionGetDetails($id)
     {
-        $this->findModel($id)->delete();
+        Yii::$app->response->format = Response::FORMAT_JSON;
 
-        return $this->redirect(['index']);
-    }
+        $translator = Translator::find()
+            ->with('languages')
+            ->where(['id' => $id])
+            ->one();
 
-    /**
-     * Finds the Translator model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id ID
-     * @return Translator the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    protected function findModel($id)
-    {
-        if (($model = Translator::findOne(['id' => $id])) !== null) {
-            return $model;
+        if (!$translator) {
+            throw new NotFoundHttpException('Переводчик не найден.');
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        $languages = \yii\helpers\ArrayHelper::map($translator->languages, 'id', 'name');
+
+        return [
+            'id' => $translator->id,
+            'name' => $translator->name,
+            'email' => $translator->email,
+            'languages' => $languages,
+            'works_weekdays' => $translator->works_weekdays,
+            'works_weekends' => $translator->works_weekends,
+        ];
     }
 }
